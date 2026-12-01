@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon32.png" alt="">
+    <div>
+      <h1>Browser Capture</h1>
+      <span id="version" class="muted"></span>
+    </div>
+  </header>
+
+  <section class="status">
+    <div class="row">
+      <span id="capDot" class="dot"></span>
+      <b id="capState">Idle</b>
+      <span id="timer" class="muted"></span>
+      <span id="dbgPill" class="pill off">Debug OFF</span>
+    </div>
+    <div id="tabLine" class="muted small"></div>
+  </section>
+
+  <section class="counts">
+    <div><b id="cConsole">0</b><span>Console</span></div>
+    <div><b id="cErrors">0</b><span>Errors</span></div>
+    <div><b id="cNetwork">0</b><span>Network</span></div>
+    <div><b id="cFailed">0</b><span>Failed</span></div>
+    <div><b id="cWs">0</b><span>WebSocket</span></div>
+    <div><b id="cWebrtc">0</b><span>WebRTC</span></div>
+  </section>
+
+  <section class="buttons">
+    <button id="start" class="primary">● Start capture</button>
+    <button id="stop" class="danger">■ Stop capture</button>
+    <button id="addTab" class="wide hidden">+ Also capture this tab</button>
+    <button id="dbgOn">Enable debug</button>
+    <button id="dbgOff">Disable debug</button>
+    <button id="reset" class="wide">↺ Reset to default</button>
+    <button id="export" class="primary wide">⬇ Export logs</button>
+    <button id="clear" class="link wide">Clear captured logs</button>
+  </section>
+
+  <div id="msg" class="msg hidden"></div>
+
+  <footer>
+    <a href="#" id="webrtcInternals">webrtc-internals</a>
+    <a href="#" id="options">Settings</a>
+  </footer>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
