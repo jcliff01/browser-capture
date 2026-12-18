@@ -9,6 +9,7 @@
     main { max-width: 760px; }
     label { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
     input[type=number] { width: 90px; padding: 5px; }
+    input.wide { flex: 1; padding: 6px 8px; font: 12.5px ui-monospace, Consolas, monospace; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
     textarea { width: 100%; min-height: 110px; font: 12.5px ui-monospace, Consolas, monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
     .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px 12px; }
     .hint { font-size: 12.5px; color: var(--muted); }
@@ -42,6 +43,16 @@
         contains the match text. <b>Disable debug</b> / <b>Reset to default</b> put the original values back. Reload the app afterwards.
         One per line: <code>host-match | key | value</code> (leave host-match empty for every site).</p>
       <textarea id="flags" placeholder="mypurecloud | myDebugKey | true"></textarea>
+    </div>
+
+    <h2>Redcell Ops</h2>
+    <div class="box">
+      <p class="hint">Optional. With a portal address and an upload key, the export page gets a <b>Send to Redcell Ops</b> button that sends
+        each call's diagnosis (verdict, likely cause, event timeline) to NetLens › Calls. Nothing is sent until you press that button.
+        Get a key in the portal: NetLens › Calls › Upload keys. Leave the key empty to keep this off.</p>
+      <label>Portal address <input type="url" id="portalUrl" class="wide" placeholder="https://app.redcellops.net" spellcheck="false"></label>
+      <label>Upload key <input type="password" id="portalKey" class="wide" placeholder="rcu_…" autocomplete="off" spellcheck="false"></label>
+      <div class="hint" id="portalState"></div>
     </div>
 
     <h2>Handy links</h2>

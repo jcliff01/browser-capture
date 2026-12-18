@@ -99,6 +99,20 @@ For company-wide rollout, package with `scripts/package.sh` and publish to the C
 - Capture response bodies without debug mode
 - **App debug flags** — optional `localStorage` keys that *Enable debug* sets on matching sites and *Disable debug / Reset* restore (format: `host-match | key | value`).
 
+## Send to Redcell Ops (optional)
+
+Off by default. To send call diagnoses to the Redcell Ops portal (NetLens › Calls):
+
+| Step | Where |
+|---|---|
+| 1. Make an upload key | Portal: NetLens › Calls › Upload keys (shown once) |
+| 2. Paste it | Extension: Settings › Redcell Ops (portal address defaults to `https://app.redcellops.net`) |
+| 3. Send | Export page › **Send to Redcell Ops** |
+
+- Sent per call: verdict, likely cause, findings, metrics and the event timeline (`webrtc-events.jsonl`, at most 1 MB a call).
+- Not sent: console, network/HAR, WebSocket frames, SDP text, TURN user names and credentials, query strings. Only the page's origin (scheme and host) is sent, never the full address.
+- Nothing is sent until you press the button. The key is stored in the extension's local storage and goes only to the portal address you saved.
+
 ## Tips
 
 - **Finesse**: for logs across sign-outs, also use persistent logging at `https://<finesse-server>/desktop/locallog`.
@@ -122,4 +136,6 @@ popup/                 toolbar popup
 export/                export + triage page, builds the ZIP
 options/               settings page
 lib/                   IndexedDB, redaction, HAR and ZIP helpers (no dependencies)
+lib/diagnose.js        per-call WebRTC verdict and the JSONL event log
+lib/portal.js          builds and sends the Redcell Ops upload (optional)
 ```

@@ -5,6 +5,8 @@ body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-ser
 header { display: flex; align-items: center; gap: 14px; padding: 16px 28px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; }
 header h1 { margin: 0; font-size: 20px; }
 header button { margin-left: auto; }
+header button + button { margin-left: 0; }
+#sendResult { margin-bottom: 16px; }
 main { max-width: 1200px; margin: 0 auto; padding: 20px 28px 60px; }
 h2 { font-size: 16px; margin: 26px 0 10px; }
 h3 { font-size: 14px; margin: 16px 0 8px; }

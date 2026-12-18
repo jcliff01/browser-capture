@@ -2,11 +2,12 @@
   "manifest_version": 3,
   "name": "Browser Capture",
   "short_name": "Browser Capture",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "One-click client-side log capture (console, network/HAR, WebSocket, WebRTC) for Genesys Cloud, Cisco Finesse and other contact-center web apps.",
   "minimum_chrome_version": "125",
   "permissions": ["debugger", "storage", "unlimitedStorage", "tabs", "scripting"],
   "host_permissions": ["<all_urls>"],
+  "optional_host_permissions": ["https://*/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

@@ -2,6 +2,7 @@ import * as DB from '../lib/db.js';
 import { toHar } from '../lib/har.js';
 import { makeZip } from '../lib/zip.js';
 import { diagnose, diagnosisText, toJsonl } from '../lib/diagnose.js';
+import { portalConfig, portalPermission, buildPayloads, sendCalls } from '../lib/portal.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -196,6 +197,7 @@ async function main() {
     ...failed.slice(0, 200).map((n) => `  ${iso(n.wallStart)} ${n.response ? n.response.status : 'ERR'} ${n.request.method} ${n.request.url}${n.error ? '  — ' + n.error : ''}`)
   ].join('\n');
 
+  const jsonl = toJsonl(webrtc, stats, ws);
   const files = [
     { name: 'summary.txt', data: summary },
     { name: 'console.log', data: consoleText(consoleRows) },
@@ -203,7 +205,7 @@ async function main() {
     { name: 'websocket.log', data: wsText(ws) },
     { name: 'webrtc-events.log', data: webrtcText(webrtc) },
     { name: 'webrtc-diagnosis.json', data: JSON.stringify(diag, null, 1) },
-    { name: 'webrtc-events.jsonl', data: toJsonl(webrtc, stats, ws) },
+    { name: 'webrtc-events.jsonl', data: jsonl },
     { name: 'webrtc-stats.json', data: JSON.stringify(stats.map(({ kind, ...s }) => s)) },
     { name: 'raw-events.json', data: JSON.stringify({ meta, webrtc }) }
   ];
@@ -266,6 +268,33 @@ async function main() {
     btn.textContent = '⬇ Download ZIP';
     btn.disabled = false;
   };
+
+  // ---- Send to Redcell Ops: only shown when a portal address and an upload key are saved in Settings.
+  const { portal } = await chrome.storage.local.get('portal');
+  const config = portalConfig(portal);
+  const send = $('send');
+  if (config && diag.length) {
+    send.hidden = false;
+    send.disabled = false;
+    send.onclick = async () => {
+      const box = $('sendResult');
+      const say = (html) => { box.hidden = false; box.innerHTML = html; };
+      // Access to the portal's address only; asked here (a click) if Settings did not already get it.
+      const perm = portalPermission(config.url);
+      const allowed = (await chrome.permissions.contains(perm)) || (await chrome.permissions.request(perm).catch(() => false));
+      if (!allowed) return say('<div class="bad">Access to ' + esc(config.url) + ' was not granted. Nothing was sent.</div>');
+      send.disabled = true;
+      send.textContent = 'Sending…';
+      const payloads = buildPayloads({ diagnosis: diag, jsonl, capture: { startedAt: state.startedAt, url: start.url, browser: `${browser.name} ${browser.version}`, version } });
+      const results = await sendCalls(payloads, config);
+      say(results.map((r) => r.ok
+        ? `<div><span class="ok">Sent</span> call ${esc(r.call)}${r.link ? ` — <a href="${esc(r.link)}" target="_blank" rel="noopener">open in Redcell Ops</a>` : ''}</div>`
+        : `<div><span class="bad">Not sent</span> call ${esc(r.call)}: ${esc(r.error)}</div>`).join('')
+        + (results.length < payloads.length ? `<div class="muted">${payloads.length - results.length} more call(s) not tried.</div>` : ''));
+      send.textContent = results.every((r) => r.ok) && results.length === payloads.length ? 'Sent ✓ (send again)' : 'Send to Redcell Ops';
+      send.disabled = false;
+    };
+  }
 }
 
 main().catch((e) => { $('sub').textContent = 'Export failed: ' + e.message; console.error(e); });
