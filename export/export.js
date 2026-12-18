@@ -1,6 +1,7 @@
 import * as DB from '../lib/db.js';
 import { toHar } from '../lib/har.js';
 import { makeZip } from '../lib/zip.js';
+import { diagnose, diagnosisText, toJsonl } from '../lib/diagnose.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -155,6 +156,8 @@ async function main() {
   const warnings = consoleRows.filter((r) => r.level === 'warn' || r.level === 'warning');
   const failed = network.filter((n) => n.error || (n.response && n.response.status >= 400));
   const sum = summarizeWebrtc(webrtc, stats);
+  const diag = diagnose(webrtc, stats, ws);
+  const verdictOf = new Map(diag.map((d) => [d.call, d]));
   const end = state.stoppedAt || Date.now();
 
   const summary = [
@@ -180,6 +183,10 @@ async function main() {
     'Session events:',
     ...meta.map((m) => `  ${iso(m.ts)} ${m.event}${m.reason ? ' (' + m.reason + ')' : ''}${m.type ? ' ' + m.type : ''}${m.event === 'target-attached' ? ' ' + m.url : ''}`),
     '',
+    'WEBRTC DIAGNOSIS',
+    '----------------',
+    diagnosisText(diag),
+    '',
     'WEBRTC',
     '------',
     webrtcSummaryText(sum),
@@ -195,6 +202,8 @@ async function main() {
     { name: 'network.har', data: JSON.stringify(toHar(network, ws, { version, browser: browser.name, browserVersion: browser.version }), null, 1) },
     { name: 'websocket.log', data: wsText(ws) },
     { name: 'webrtc-events.log', data: webrtcText(webrtc) },
+    { name: 'webrtc-diagnosis.json', data: JSON.stringify(diag, null, 1) },
+    { name: 'webrtc-events.jsonl', data: toJsonl(webrtc, stats, ws) },
     { name: 'webrtc-stats.json', data: JSON.stringify(stats.map(({ kind, ...s }) => s)) },
     { name: 'raw-events.json', data: JSON.stringify({ meta, webrtc }) }
   ];
@@ -204,6 +213,8 @@ async function main() {
     'network.har': 'All HTTP requests incl. WebSocket frames — open in DevTools ▸ Network ▸ Import HAR',
     'websocket.log': 'WebSocket frames as readable text (notifications, CTI events)',
     'webrtc-events.log': 'PeerConnection timeline: SDP, ICE, state changes, mic/device events',
+    'webrtc-diagnosis.json': 'Per-call verdict (PASS / WARN / FAIL), likely cause, all findings',
+    'webrtc-events.jsonl': 'Standard log, one JSON line per event: time, call, layer (ice/stun/turn/dtls/session/media/quality/signaling), event, detail',
     'webrtc-stats.json': 'Periodic getStats() samples (loss, jitter, RTT, bitrate)',
     'raw-events.json': 'Raw session + WebRTC events for tooling'
   };
@@ -227,12 +238,14 @@ async function main() {
   $('failed').innerHTML = failed.slice(-200).reverse().map((n) =>
     `<div><span class="bad">${n.response ? n.response.status : 'ERR'}</span> ${esc(n.request.method)} ${esc(n.request.url).slice(0, 300)}${n.error ? ' <span class="t">— ' + esc(n.error) + '</span>' : ''}</div>`).join('') || '<div class="muted">None 🎉</div>';
 
-  $('webrtc').innerHTML = sum.length ? `<table><thead><tr><th>PC</th><th>State changes</th><th>ICE gathered</th><th>Media path</th><th>Codec</th><th>Worst loss / RTT / jitter</th></tr></thead><tbody>${
+  $('webrtc').innerHTML = sum.length ? `<table><thead><tr><th>PC</th><th>Verdict</th><th>State changes</th><th>ICE gathered</th><th>Media path</th><th>Codec</th><th>Worst loss / RTT / jitter</th></tr></thead><tbody>${
     sum.map((p) => {
       const lastState = p.states.filter((s) => s.startsWith('conn:')).pop() || '';
       const cls = /failed|disconnected/.test(p.states.join()) ? 'bad' : /connected/.test(lastState) ? 'ok' : 'warn';
       const w = p.worst;
-      return `<tr><td>${p.id}</td><td class="${cls}">${esc(p.states.join(' → ') || '-')}</td>
+      const d = verdictOf.get(p.id);
+      const vcls = d ? { PASS: 'ok', WARN: 'warn', FAIL: 'bad' }[d.verdict] : '';
+      return `<tr><td>${p.id}</td><td class="${vcls}" title="${esc(d ? d.causes.map((x) => x.text).join('\n') : '')}"><b>${d ? d.verdict : '-'}</b><br>${esc(d ? d.likelyCause : '')}</td><td class="${cls}">${esc(p.states.join(' → ') || '-')}</td>
         <td>host ${p.candidates.host} · srflx ${p.candidates.srflx} · relay ${p.candidates.relay}</td>
         <td><code>${esc(p.path || '-')}</code></td><td>${esc(p.codec || '-')}</td>
         <td>${w ? `${w.loss.toFixed(1)}% / ${w.rtt.toFixed(0)} ms / ${w.jitter.toFixed(0)} ms` : '-'}</td></tr>`;

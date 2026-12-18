@@ -44,8 +44,27 @@ WebRTC events that happened **before** Start was pressed (for example a call tha
 | `network.har` | HAR 1.2 incl. WebSocket messages — import into DevTools, Fiddler, or the Google HAR analyzer |
 | `websocket.log` | WebSocket traffic as readable text |
 | `webrtc-events.log` | PeerConnection timeline with SDP, ICE, state changes, mic/device events |
+| `webrtc-diagnosis.json` | Per-call verdict (PASS / WARN / FAIL) and likely cause |
+| `webrtc-events.jsonl` | Standard log: one JSON line per event — `t`, `call`, `layer`, `event`, `detail` |
 | `webrtc-stats.json` | Periodic `getStats()` samples |
 | `raw-events.json` | Raw session + WebRTC events for tooling |
+
+## WebRTC diagnosis
+
+Each call gets a verdict and the likely cause, shown on the export page and in `summary.txt`.
+
+| Layer | Checks |
+|---|---|
+| device | microphone denied, missing, or in use |
+| session | SDP rejected (codec mismatch), call setup time, network drops > 5 s, signaling WebSocket closed near the drop (session expiry or token timeout) |
+| ice | no path (all pairs failed, only local addresses gathered), ICE restarts; all candidate pairs kept while ICE is not connected |
+| stun | no server-reflexive candidate, STUN errors |
+| turn | 401/403 credential rejection, no relay candidate, media relayed (info) |
+| dtls | handshake failed, stuck connecting > 10 s |
+| media | connected but no audio in (one-way) or out |
+| quality | loss > 1% warn / > 3% fail, jitter > 30 / 60 ms, round trip > 300 / 500 ms |
+
+Run the tests with `npm test` (Node 20+).
 
 ## Install (Chrome or Edge)
 

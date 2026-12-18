@@ -242,6 +242,13 @@
           out.push(pair);
           for (const s of all) if (s.id === pair.localCandidateId || s.id === pair.remoteCandidateId) out.push(s);
         }
+        // While ICE has no working path, keep every pair and candidate so failed
+        // STUN/TURN checks can be diagnosed (requestsSent vs responsesReceived).
+        if (!pair || !/^(connected|completed)$/.test(pc.iceConnectionState)) {
+          for (const s of all) {
+            if ((s.type === 'candidate-pair' && s !== pair) || ((s.type === 'local-candidate' || s.type === 'remote-candidate') && !out.includes(s))) out.push(s);
+          }
+        }
       }
       emit('pc-stats', { pc: id, connectionState: pc.connectionState, stats: out.map((s) => ({ ...s })) });
     }
