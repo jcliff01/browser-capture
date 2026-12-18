@@ -42,6 +42,8 @@ async function getSettings() {
 let cache = { state: { ...DEFAULT_STATE }, settings: { ...DEFAULT_SETTINGS } };
 let counters = { ...EMPTY_COUNTERS };
 const ready = (async () => {
+  // The Redcell Ops upload key lives in storage.local: keep it out of reach of content scripts (they don't use storage).
+  try { await chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }); } catch { /* older browser */ }
   cache.state = await getState();
   cache.settings = await getSettings();
   const { counters: c } = await chrome.storage.local.get('counters');

@@ -13,10 +13,12 @@
       <h1>Capture bundle</h1>
       <div id="sub" class="muted">Loading…</div>
     </div>
+    <button id="send" hidden disabled title="Sends each call's verdict, likely cause and event timeline to NetLens › Calls">Send to Redcell Ops</button>
     <button id="download" class="primary" disabled>⬇ Download ZIP</button>
   </header>
 
   <main>
+    <div id="sendResult" class="list" hidden></div>
     <section class="cards" id="cards"></section>
 
     <section>
