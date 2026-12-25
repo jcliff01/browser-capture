@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browser Capture — Settings</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="../export/export.css">
+  <style>
+    main { max-width: 760px; }
+    label { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+    input[type=number] { width: 90px; padding: 5px; }
+    textarea { width: 100%; min-height: 110px; font: 12.5px ui-monospace, Consolas, monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px 12px; }
+    .hint { font-size: 12.5px; color: var(--muted); }
+    #saved { margin-left: 12px; color: var(--green); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="">
+    <h1>Settings</h1>
+  </header>
+  <main>
+    <h2>Privacy</h2>
+    <div class="box">
+      <label><input type="checkbox" id="redact"> Redact secrets (Authorization / Cookie headers, OAuth tokens, JWTs, passwords)</label>
+      <div class="hint">Leave this on unless support specifically asks for an un-sanitized capture (e.g. SSO / token issues).</div>
+    </div>
+
+    <h2>Capture detail</h2>
+    <div class="box">
+      <label>WebRTC stats every <input type="number" id="statsIntervalMs" min="500" step="500"> ms (normal)</label>
+      <label>WebRTC stats every <input type="number" id="debugStatsIntervalMs" min="250" step="250"> ms (debug)</label>
+      <label>Keep WebSocket frames up to <input type="number" id="normalFrameKB" min="1"> KB (normal)</label>
+      <label>Keep response bodies / frames up to <input type="number" id="maxBodyKB" min="16"> KB (debug)</label>
+      <label><input type="checkbox" id="captureBodiesNormal"> Capture API response bodies even when debug is off</label>
+    </div>
+
+    <h2>App debug flags</h2>
+    <div class="box">
+      <p class="hint">Optional. When you click <b>Enable debug</b>, these <code>localStorage</code> keys are set on open tabs whose host
+        contains the match text. <b>Disable debug</b> / <b>Reset to default</b> put the original values back. Reload the app afterwards.
+        One per line: <code>host-match | key | value</code> (leave host-match empty for every site).</p>
+      <textarea id="flags" placeholder="mypurecloud | myDebugKey | true"></textarea>
+    </div>
+
+    <h2>Handy links</h2>
+    <div class="box hint">
+      <p><b>WebRTC internals:</b> chrome://webrtc-internals or edge://webrtc-internals (open before the call for full graphs).</p>
+      <p><b>Cisco Finesse persistent logging:</b> https://&lt;your-finesse-server&gt;/desktop/locallog → “Sign in with persistent logging”.</p>
+      <p><b>Genesys Cloud:</b> phone settings → <i>Run Diagnostics</i> for the WebRTC phone test.</p>
+    </div>
+
+    <p><button id="save" class="primary">Save</button><span id="saved"></span></p>
+  </main>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

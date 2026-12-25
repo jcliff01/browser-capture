@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browser Capture — Export</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="export.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="">
+    <div>
+      <h1>Capture bundle</h1>
+      <div id="sub" class="muted">Loading…</div>
+    </div>
+    <button id="download" class="primary" disabled>⬇ Download ZIP</button>
+  </header>
+
+  <main>
+    <section class="cards" id="cards"></section>
+
+    <section>
+      <h2>Files in the bundle</h2>
+      <table class="files"><tbody id="files"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Quick triage</h2>
+      <div class="grid2">
+        <div>
+          <h3>Console errors <span id="errCount" class="muted"></span></h3>
+          <div class="list" id="errors"></div>
+        </div>
+        <div>
+          <h3>Failed requests <span id="failCount" class="muted"></span></h3>
+          <div class="list" id="failed"></div>
+        </div>
+      </div>
+      <h3>WebRTC calls</h3>
+      <div id="webrtc"></div>
+    </section>
+  </main>
+  <script src="export.js" type="module"></script>
+</body>
+</html>
